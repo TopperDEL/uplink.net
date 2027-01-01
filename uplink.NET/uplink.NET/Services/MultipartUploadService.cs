@@ -180,6 +180,16 @@ namespace uplink.NET.Services
                         uploadPartList.Items.Add(uplink.NET.Models.Part.FromSWIG(partUploadResult));
                     }
                 }
+
+                // The iterator also stops when a request fails, so the error has to be read after the last item
+                using (SWIG.UplinkError error = SWIG.storj_uplink.uplink_part_iterator_err(partIterator))
+                {
+                    if (error != null && !string.IsNullOrEmpty(error.message))
+                    {
+                        throw new UploadPartsListException(error.message);
+                    }
+                }
+
                 return uploadPartList;
             }
         }
@@ -208,6 +218,16 @@ namespace uplink.NET.Services
                         uploadsList.Items.Add(uplink.NET.Models.UploadInfo.FromSWIG(uploadInfo));
                     }
                 }
+
+                // The iterator also stops when a request fails, so the error has to be read after the last item
+                using (SWIG.UplinkError error = SWIG.storj_uplink.uplink_upload_iterator_err(uploadIterator))
+                {
+                    if (error != null && !string.IsNullOrEmpty(error.message))
+                    {
+                        throw new UploadsListException(error.message);
+                    }
+                }
+
                 return uploadsList;
             }
         }

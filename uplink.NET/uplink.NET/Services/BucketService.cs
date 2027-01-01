@@ -105,6 +105,15 @@ namespace uplink.NET.Services
                     bucketList.Items.Add(Bucket.FromSWIG(bucket, _access._project));
                 }
 
+                // The iterator also stops when a request fails, so the error has to be read after the last item
+                using (SWIG.UplinkError error = SWIG.storj_uplink.uplink_bucket_iterator_err(bucketIterator))
+                {
+                    if (error != null && !string.IsNullOrEmpty(error.message))
+                    {
+                        throw new BucketListException(error.message);
+                    }
+                }
+
                 return bucketList;
             }
         }

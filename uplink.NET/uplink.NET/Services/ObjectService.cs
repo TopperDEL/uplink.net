@@ -189,6 +189,16 @@ namespace uplink.NET.Services
                         objectList.Items.Add(uplink.NET.Models.Object.FromSWIG(objectResult, true));
                     }
                 }
+
+                // The iterator also stops when a request fails, so the error has to be read after the last item
+                using (SWIG.UplinkError error = SWIG.storj_uplink.uplink_object_iterator_err(objectIterator))
+                {
+                    if (error != null && !string.IsNullOrEmpty(error.message))
+                    {
+                        throw new ObjectListException(error.message);
+                    }
+                }
+
                 return objectList;
             }
         }
